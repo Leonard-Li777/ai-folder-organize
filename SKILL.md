@@ -1,6 +1,6 @@
 ---
 name: firefly-folder-organize
-description: AI File Organizer for Firefly AI Folder. Local AI file analysis, auto-categorization, smart renaming, auto-tagging, deduplication, semantic search, progress monitoring, virtual directory plans, and file processing tool APIs (OCR, metadata extraction, file identification, document content extraction, cover generation). / 萤核智能文件夹AI整理助手。支持本地AI文件分析、智能分类与命名、自动打标、查重去重、全文搜索、进度监控、独创多维虚拟目录整理方案，以及文件处理工具API（OCR文字识别、元数据提取、文件类型识别、文档内容提取、封面生成）。
+description: AI File Organizer for Firefly AI Folder. Local AI file analysis, auto-categorization, smart renaming, auto-tagging, deduplication, semantic search, progress monitoring, virtual directory plans, and local multimodal AI APIs (OCR, ASR speech-to-text, TTS speech synthesis, multi-dimensional sensitive content assertion covering terrorism/politics/violations/pornography/abuse/gore for both text and images via file path or Base64). / 萤核智能文件夹AI整理助手。支持本地AI文件分析、智能分类与命名、自动打标、查重去重、全文搜索、进度监控、独创多维虚拟目录整理方案，以及本地多模态开放能力 API（OCR文字识别、ASR语音转文字、TTS真人语音朗读、敏感内容多维鉴别：支持暴恐/涉政/违规/色情/辱骂/血腥等，全部接口同时支持文本、本地文件与 Base64 传入）。
 version: 1.1.0
 metadata:
   openclaw:
@@ -389,3 +389,15 @@ const [ws, queue, prog, vds] = await Promise.all([
 4. **整理方案速览**：方案名称列表（如有）
 
 不要使用 HTML 渲染，直接以纯文本 + emoji 标记输出给用户。
+
+### 本地多模态能力热发现与调用（OCR / ASR / TTS / 敏感内容多维鉴别）
+
+每次接入或调用多模态工具前，可先调用 `GET /api/capabilities` 实时查询当前桌面端已解锁的全部能力与参数结构（用户后续新装插件后自动热发现，无需重新配置）：
+
+- **图片与文档文字提取 (`POST /api/ai/ocr`)**：支持 `{ filePath }`（图片或文档）或 `{ imageBase64, mimeType? }`（Base64 图片直接识别）或 `{ text }`。
+- **语音转文字与台词提取 (`POST /api/ai/transcribe`)**：支持 `{ filePath, language? }`（本地音视频）或 `{ audioBase64, language? }`（Base64 音频），返回完整台词与秒级时间戳 `segments`。
+- **真人语音朗读 (`POST /api/ai/synthesize`)**：支持 `{ text }` 或 `{ filePath }`（读取本地文本文件），可选 `responseFormat: "file" | "base64"`，返回本地 WAV 路径、时长及可选 Base64 音频。
+- **隐私与敏感内容多维鉴别 (`POST /api/ai/assert-sensitive`)**：
+  - 同时支持 **纯文本 (`{ text }`)**（FastText + `nsfw-l3`）、**本地图片/文档 (`{ filePath }`)** 及 **Base64 图片 (`{ imageBase64 }`)**（`nsfw-mobilenetv2`）；
+  - 支持对 **暴恐 / 涉政 / 违规 / 色情 / 辱骂 / 血腥** 等多维敏感内容进行本地离线鉴别，返回 `{ isSensitive, status, tags, sensitiveTypes, contentRating, supportedDimensions }`。
+  - 若所需插件未安装或未启用，接口返回 `HTTP 400` 及 `{ error: "PLUGIN_NOT_ACTIVE", requiredSlot }`，可据此引导用户在桌面端插件中心一键安装。
