@@ -1,0 +1,39 @@
+# ============================================================
+# 统一行尾策略：仓库内与磁盘均保持 LF
+# ============================================================
+# 根因：全局 core.autocrlf=true 会把检出写成 CRLF，而构建 / i18n 脚本（Node fs）
+# 写出的是 LF。同一文件在两种行尾间反复切换时，git 会把「仅行尾不同」判成已修改，
+# 出现 diff 为空但 status 显示 M 的假脏状态。
+# `* text=auto eol=lf` 优先级高于 autocrlf，统一 git 对磁盘行尾的期望；
+# 二进制由下方 -text 严格按原始字节锁定。
+* text=auto eol=lf
+
+# ---- 二进制文件例外：禁止任何换行符转换 ----
+*.png    -text
+*.jpg    -text
+*.jpeg   -text
+*.gif    -text
+*.webp   -text
+*.ico    -text
+*.icns   -text
+*.bmp    -text
+*.svg    text eol=lf
+*.wav    -text
+*.mp3    -text
+*.mp4    -text
+*.webm   -text
+*.ttf    -text
+*.otf    -text
+*.woff   -text
+*.woff2  -text
+*.zip    -text
+*.7z     -text
+*.gz     -text
+*.db     -text
+*.sqlite -text
+*.pdf    -text
+*.exe    -text
+*.dll    -text
+*.so     -text
+*.dylib  -text
+*.wasm   -text
